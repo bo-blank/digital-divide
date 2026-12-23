@@ -1,4 +1,5 @@
 // @ts-check
+import { rename, rmdir } from 'node:fs/promises';
 import { defineConfig, fontProviders } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
@@ -17,6 +18,20 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 // Switching keystatic.config.ts to GitHub storage to run the admin on the
 // deployed site would mean dropping this gate and adding a server adapter.
 const isDevServer = process.argv.includes('dev');
+
+// Astro only writes the root 404 as a bare 404.html; src/pages/de/404.astro
+// builds to de/404/index.html. Cloudflare serves the nearest 404.html up the
+// tree, so moving the file is all it takes for /de/* misses to get the German page.
+/** @type {import('astro').AstroIntegration} */
+const germanNotFound = {
+  name: 'german-not-found',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      await rename(new URL('de/404/index.html', dir), new URL('de/404.html', dir));
+      await rmdir(new URL('de/404/', dir));
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -141,5 +156,5 @@ export default defineConfig({
       defaultLocale: 'en',
       locales: { en: 'en-US', de: 'de-DE' },
     },
-  }), mdx(), ...(isDevServer ? [react(), keystatic()] : [])]
+  }), mdx(), germanNotFound, ...(isDevServer ? [react(), keystatic()] : [])]
 });
