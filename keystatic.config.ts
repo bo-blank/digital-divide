@@ -415,7 +415,8 @@ function pageSingleton(lang: Lang, name: string, base: string) {
 // build time, so it cannot be produced by contentPath(). One call per locale,
 // and note that `*` does not cross a `/`: the English globs do not pick up the
 // de/ subdirectory, which is what keeps each list to its own language.
-const RAW_GLOB = { query: '?raw', import: 'default', eager: true } as const;
+// The options object must be a literal too: hoisting it into a shared constant
+// makes Vite reject the file, which breaks /keystatic but not `astro build`.
 
 export default config({
   // Local storage reads and writes the working tree directly. Switching to
@@ -428,20 +429,36 @@ export default config({
   collections: {
     blog: blogCollection(
       'en',
-      import.meta.glob<string>('/src/content/blog/*.mdx', RAW_GLOB)
+      import.meta.glob<string>('/src/content/blog/*.mdx', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
     blogDe: blogCollection(
       'de',
-      import.meta.glob<string>('/src/content/blog/de/*.mdx', RAW_GLOB)
+      import.meta.glob<string>('/src/content/blog/de/*.mdx', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
 
     notes: notesCollection(
       'en',
-      import.meta.glob<string>('/src/content/notes/*.mdx', RAW_GLOB)
+      import.meta.glob<string>('/src/content/notes/*.mdx', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
     notesDe: notesCollection(
       'de',
-      import.meta.glob<string>('/src/content/notes/de/*.mdx', RAW_GLOB)
+      import.meta.glob<string>('/src/content/notes/de/*.mdx', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      })
     ),
 
     // The tag vocabulary. Not an Astro collection — nothing renders these
