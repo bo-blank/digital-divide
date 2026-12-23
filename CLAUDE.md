@@ -237,11 +237,12 @@ anything. Tag links now carry `.tag` (pill) or `.tag-link` (header trending),
 and the CSS matches those. Anything keyed on a path prefix is a latent
 locale bug: `alternatesForPath` was the same mistake in a different file.
 
-**Deployment gap:** `src/pages/de/404.astro` builds to `/de/404/index.html` —
-only the root `404.astro` gets Astro's special `404.html` treatment — and a
-static host serves the root `/404.html` for every miss. Routing `/de/*` misses
-to the German page needs a host rule (Netlify `_redirects`, Vercel rewrite).
-Until then the root 404 carries a "Deutsch" button to `/de/`.
+**Deployment (Cloudflare Workers static assets, `wrangler.jsonc`):**
+`src/pages/de/404.astro` builds to `/de/404/index.html` — only the root
+`404.astro` gets Astro's special `404.html` treatment — so the `germanNotFound`
+integration in `astro.config.mjs` moves it to `/de/404.html` after the build.
+Cloudflare serves the nearest `404.html` up the tree, which gives `/de/*` misses
+the German page with no host rule.
 
 ### Content Collection Query Pattern
 

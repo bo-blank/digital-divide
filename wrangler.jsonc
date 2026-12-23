@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "digital-divide",
+  "compatibility_date": "2026-12-01",
+  // Assets only, no Worker script: the site is a fully static build.
+  "assets": {
+    "directory": "./dist",
+    // Serves the nearest 404.html up the tree, so /de/* misses get
+    // dist/de/404.html (put there by the germanNotFound integration in
+    // astro.config.mjs) and everything else gets the root one.
+    "not_found_handling": "404-page"
+  }
+}
